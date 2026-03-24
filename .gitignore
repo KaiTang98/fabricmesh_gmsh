@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+output/*.msh
+output/*.obj
+output/*.png
+output/*.json
