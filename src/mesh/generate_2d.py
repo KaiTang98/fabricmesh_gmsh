@@ -20,6 +20,11 @@ def generate_2d_mesh(
     try:
         gmsh.model.add("cloth_2d")
         gmsh.option.setNumber("Mesh.Algorithm", mesh_algorithm)
+        # Enforce near-uniform edge sizing and avoid hidden fine-size sources.
+        gmsh.option.setNumber("Mesh.MeshSizeMin", target_edge_length)
+        gmsh.option.setNumber("Mesh.MeshSizeMax", target_edge_length)
+        gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 0)
+        gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
 
         point_tags: List[int] = []
         for x, y in contour_points:

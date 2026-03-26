@@ -1,19 +1,24 @@
 import csv
 import json
+import math
 from pathlib import Path
-from typing import Iterable, List, Sequence, Tuple
+from typing import Iterable, List, Optional, Sequence, Tuple
 
 Point2D = Tuple[float, float]
 
 
-def load_contour(path: Path, enforce_ccw: bool = True) -> List[Point2D]:
+def load_contour(
+    path: Path, enforce_ccw: bool = True, target_edge_length: Optional[float] = None
+) -> List[Point2D]:
     suffix = path.suffix.lower()
     if suffix == ".json":
         points = _load_from_json(path)
     elif suffix == ".csv":
         points = _load_from_csv(path)
+    elif suffix == ".dxf":
+        points = _load_from_dxf_entities(path, target_edge_length=target_edge_length)
     else:
-        raise ValueError(f"Unsupported contour format: {suffix}. Use .json or .csv")
+        raise ValueError(f"Unsupported contour format: {suffix}. Use .json, .csv or .dxf")
 
     cleaned = _clean_points(points)
     _validate_polygon(cleaned)
@@ -59,6 +64,141 @@ def _load_from_csv(path: Path) -> List[Point2D]:
                 raise ValueError(f"Invalid CSV numeric row: {row}") from exc
             points.append((x, y))
     return points
+
+
+def _load_from_dxf_entities(
+    path: Path, eps: float = 1e-6, target_edge_length: Optional[float] = None
+) -> List[Point2D]:
+    # Supports mixed LINE+ARC contours from CAD exports (e.g., SolidWorks DXF).
+    raw = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    tokens: List[Tuple[str, str]] = []
+    i = 0
+    while i + 1 < len(raw):
+        tokens.append((raw[i].strip(), raw[i + 1].strip()))
+        i += 2
+
+    pieces: List[List[Point2D]] = []
+    idx = 0
+    while idx < len(tokens):
+        code, value = tokens[idx]
+        if code == "0" and value in {"LINE", "ARC"}:
+            idx += 1
+            data = {}
+            while idx < len(tokens):
+                c, v = tokens[idx]
+                if c == "0":
+                    break
+                data[c] = v
+                idx += 1
+
+            if value == "LINE":
+                if all(k in data for k in ("10", "20", "11", "21")):
+                    p0 = (float(data["10"]), float(data["20"]))
+                    p1 = (float(data["11"]), float(data["21"]))
+                    pieces.append([p0, p1])
+            else:
+                required = ("10", "20", "40", "50", "51")
+                if all(k in data for k in required):
+                    cx = float(data["10"])
+                    cy = float(data["20"])
+                    r = float(data["40"])
+                    a0 = float(data["50"])
+                    a1 = float(data["51"])
+                    pieces.append(
+                        _arc_to_polyline(
+                            cx,
+                            cy,
+                            r,
+                            a0,
+                            a1,
+                            target_edge_length=target_edge_length,
+                        )
+                    )
+            continue
+        idx += 1
+
+    if not pieces:
+        raise ValueError("No supported DXF entities found; expected LINE and/or ARC")
+
+    return _chain_piece_polylines_to_polygon(pieces, eps=eps)
+
+
+def _arc_to_polyline(
+    cx: float,
+    cy: float,
+    r: float,
+    start_deg: float,
+    end_deg: float,
+    target_edge_length: Optional[float] = None,
+    max_step_deg: float = 8.0,
+) -> List[Point2D]:
+    a0 = math.radians(start_deg)
+    a1 = math.radians(end_deg)
+    if a1 < a0:
+        a1 += 2.0 * math.pi
+
+    delta = a1 - a0
+
+    if target_edge_length is not None and target_edge_length > 0:
+        chord = max(1e-6, min(target_edge_length, 1.999999 * r))
+        step_angle = 2.0 * math.asin(chord / (2.0 * r))
+        step_angle = max(step_angle, math.radians(1.0))
+    else:
+        step_angle = math.radians(max_step_deg)
+
+    steps = max(2, int(math.ceil(delta / step_angle)) + 1)
+
+    points: List[Point2D] = []
+    for i in range(steps):
+        t = a0 + delta * i / (steps - 1)
+        points.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+    return points
+
+
+def _chain_piece_polylines_to_polygon(
+    pieces: Sequence[List[Point2D]], eps: float = 1e-6
+) -> List[Point2D]:
+    remaining = [list(piece) for piece in pieces]
+    polygon: List[Point2D] = list(remaining[0])
+    remaining.pop(0)
+
+    while remaining:
+        last = polygon[-1]
+        found_idx = -1
+        reverse = False
+        for i, piece in enumerate(remaining):
+            if _dist2(last, piece[0]) <= eps * eps:
+                found_idx = i
+                reverse = False
+                break
+            if _dist2(last, piece[-1]) <= eps * eps:
+                found_idx = i
+                reverse = True
+                break
+
+        if found_idx < 0:
+            nearest = min(remaining, key=lambda p: min(_dist2(last, p[0]), _dist2(last, p[-1])))
+            nearest_dist = math.sqrt(min(_dist2(last, nearest[0]), _dist2(last, nearest[-1])))
+            raise ValueError(
+                f"DXF entities do not form a continuous contour near point {last}; closest gap={nearest_dist:.6g}"
+            )
+
+        piece = remaining.pop(found_idx)
+        if reverse:
+            piece = list(reversed(piece))
+        polygon.extend(piece[1:])
+
+        if len(polygon) > 3 and _dist2(polygon[-1], polygon[0]) <= eps * eps:
+            if remaining:
+                raise ValueError(
+                    "DXF contains extra disconnected segments; keep one closed outline"
+                )
+            break
+
+    if _dist2(polygon[0], polygon[-1]) > eps * eps:
+        raise ValueError("DXF contour is not closed after chaining LINE/ARC entities")
+
+    return polygon
 
 
 def _clean_points(points: Iterable[Point2D], eps: float = 1e-12) -> List[Point2D]:

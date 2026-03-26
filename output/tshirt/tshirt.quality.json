@@ -1,0 +1,12 @@
+{
+  "vertex_count": 1240.0,
+  "triangle_count": 2342.0,
+  "edge_length_mean": 9.899407787101252,
+  "edge_length_std": 0.6206337220707165,
+  "edge_length_min": 7.090038463559429,
+  "edge_length_max": 13.244621125551337,
+  "aspect_ratio_mean": 1.0663504521436569,
+  "aspect_ratio_max": 1.5353468160047485,
+  "min_angle_mean_deg": 57.146113704722595,
+  "min_angle_min_deg": 38.47397124610718
+}
