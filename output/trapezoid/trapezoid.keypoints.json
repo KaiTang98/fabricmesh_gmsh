@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "created_at_utc": "2026-03-26T04:32:40.048081+00:00",
+  "source_mesh_path": "output/trapezoid/trapezoid.obj",
+  "source_mesh_hash_sha256": "0efdec67bd5d5a5938f78aeb925d1b902ccf41a32bd12e2575426d7ecbd0748c",
+  "coordinate_frame": "centered",
+  "postprocess_metadata_path": "output/trapezoid/trapezoid.postprocess.json",
+  "keypoints": [
+    {
+      "name": "kp1",
+      "vertex_index": 0,
+      "xy": [
+        -200.0870034985,
+        -120.7341596477
+      ]
+    },
+    {
+      "name": "kp2",
+      "vertex_index": 27,
+      "xy": [
+        199.9129965015,
+        -120.7341596477
+      ]
+    },
+    {
+      "name": "kp3",
+      "vertex_index": 47,
+      "xy": [
+        99.9129965015,
+        149.2658403523
+      ]
+    },
+    {
+      "name": "kp4",
+      "vertex_index": 61,
+      "xy": [
+        -100.0870034985,
+        149.2658403523
+      ]
+    },
+    {
+      "name": "kp5",
+      "vertex_index": 472,
+      "xy": [
+        -0.7642490284,
+        -3.6729721801
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "created_at_utc": "2026-03-26T04:30:01.925600+00:00",
+  "source_mesh_path": "output/pant/pant.obj",
+  "source_mesh_hash_sha256": "075e06c6b2ec29d0d4d84b47c0b98b15bb643b9753488912de90b0ff8bf1479f",
+  "coordinate_frame": "centered",
+  "postprocess_metadata_path": "output/pant/pant.postprocess.json",
+  "keypoints": [
+    {
+      "name": "kp1",
+      "vertex_index": 0,
+      "xy": [
+        -198.8168133906,
+        -156.3779875378
+      ]
+    },
+    {
+      "name": "kp2",
+      "vertex_index": 10,
+      "xy": [
+        -48.8168133906,
+        -156.3779875378
+      ]
+    },
+    {
+      "name": "kp3",
+      "vertex_index": 24,
+      "xy": [
+        1.1831866094,
+        43.6220124622
+      ]
+    },
+    {
+      "name": "kp4",
+      "vertex_index": 38,
+      "xy": [
+        51.1831866094,
+        -156.3779875378
+      ]
+    },
+    {
+      "name": "kp5",
+      "vertex_index": 48,
+      "xy": [
+        201.1831866094,
+        -156.3779875378
+      ]
+    },
+    {
+      "name": "kp6",
+      "vertex_index": 68,
+      "xy": [
+        201.1831866094,
+        143.6220124622
+      ]
+    },
+    {
+      "name": "kp7",
+      "vertex_index": 95,
+      "xy": [
+        -198.8168133906,
+        143.6220124622
+      ]
+    },
+    {
+      "name": "kp8",
+      "vertex_index": 468,
+      "xy": [
+        -113.8168133905,
+        -0.4934148543
+      ]
+    },
+    {
+      "name": "kp9",
+      "vertex_index": 477,
+      "xy": [
+        111.1831866033,
+        -0.4934148597
+      ]
+    }
+  ]
+}

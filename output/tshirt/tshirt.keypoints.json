@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "created_at_utc": "2026-03-26T04:10:02.519175+00:00",
+  "source_mesh_path": "output/tshirt/tshirt.obj",
+  "source_mesh_hash_sha256": "7ec156fa288fef1cc72f29021da97142fb4fda446f4b37203a09fc0f4a942592",
+  "coordinate_frame": "centered",
+  "postprocess_metadata_path": "output/tshirt/tshirt.postprocess.json",
+  "keypoints": [
+    {
+      "name": "kp1",
+      "vertex_index": 0,
+      "xy": [
+        -107.7150494625,
+        -146.2910043228
+      ]
+    },
+    {
+      "name": "kp2",
+      "vertex_index": 19,
+      "xy": [
+        172.2849505375,
+        -146.2910043228
+      ]
+    },
+    {
+      "name": "kp3",
+      "vertex_index": 39,
+      "xy": [
+        172.2849505375,
+        143.7089956772
+      ]
+    },
+    {
+      "name": "kp4",
+      "vertex_index": 58,
+      "xy": [
+        -107.7150494626,
+        143.7089956772
+      ]
+    },
+    {
+      "name": "kp5",
+      "vertex_index": 67,
+      "xy": [
+        -207.7150494626,
+        98.7089956772
+      ]
+    },
+    {
+      "name": "kp6",
+      "vertex_index": 71,
+      "xy": [
+        -207.7150494625,
+        38.7089956772
+      ]
+    },
+    {
+      "name": "kp7",
+      "vertex_index": 80,
+      "xy": [
+        -207.7150494625,
+        -41.2910043228
+      ]
+    },
+    {
+      "name": "kp8",
+      "vertex_index": 84,
+      "xy": [
+        -207.7150494626,
+        -101.2910043228
+      ]
+    },
+    {
+      "name": "kp9",
+      "vertex_index": 585,
+      "xy": [
+        -0.3152860938,
+        -2.2162638061
+      ]
+    }
+  ]
+}

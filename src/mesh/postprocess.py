@@ -162,7 +162,8 @@ def _sort_interior_vertices(points: np.ndarray, interior_indices: np.ndarray) ->
     x = points[interior_indices, 0]
     y = points[interior_indices, 1]
 
-    order = np.lexsort((interior_indices, y, x, angle, r2))
+    # Boundary-to-center ordering: larger radius first, then stable angular/xy/index tiebreakers.
+    order = np.lexsort((interior_indices, y, x, angle, -r2))
     return interior_indices[order]
 
 

@@ -145,7 +145,7 @@ python scripts/dxf_diagnose.py --input data/tshirt.DXF --out output/tshirt_conne
 Deterministic reorder policy:
 - Boundary vertices are extracted from triangle boundary edges (edges used by one triangle)
 - Boundary loop is ordered to contour CCW direction and rotated to deterministic start (lowest `y`, then `x`)
-- Interior vertices follow, sorted by radial distance to center then angle
+- Interior vertices follow, sorted from boundary toward center by radial distance, then angle
 
 Auto-tune report includes:
 - `history`: per-iteration `h`, mean edge, and relative error
