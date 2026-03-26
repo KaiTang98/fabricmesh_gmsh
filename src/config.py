@@ -8,6 +8,10 @@ class MeshConfig:
     mesh_algorithm: int = 6
     optimize: bool = True
     enforce_ccw: bool = True
+    center_mesh: bool = False
+    reorder_vertices: bool = False
+    reorder_method: str = "boundary-first"
+    save_index_map: bool = False
 
 
 @dataclass(frozen=True)
@@ -16,3 +20,5 @@ class OutputConfig:
     save_preview: bool = True
     save_obj: bool = True
     save_quality_report: bool = True
+    save_index_order_preview: bool = False
+    annotate_index_order_preview: bool = False

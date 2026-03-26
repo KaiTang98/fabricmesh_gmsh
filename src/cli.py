@@ -8,8 +8,9 @@ from src.export.exporters import export_obj
 from src.io.contour_loader import load_contour
 from src.mesh.auto_tune import auto_tune_edge_length
 from src.mesh.generate_2d import generate_2d_mesh
+from src.mesh.postprocess import postprocess_mesh
 from src.mesh.quality_metrics import compute_quality_metrics, save_metrics
-from src.visualize.snapshot import save_mesh_preview
+from src.visualize.snapshot import save_index_order_preview, save_mesh_preview
 
 
 def parse_args() -> argparse.Namespace:
@@ -25,8 +26,35 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-iter", type=int, default=6, help="Maximum auto-tune iterations")
     parser.add_argument("--min-iter", type=int, default=1, help="Minimum auto-tune iterations before early stop")
     parser.add_argument("--no-optimize", action="store_true", help="Disable mesh optimization")
+    parser.add_argument("--center-mesh", action="store_true", help="Center mesh vertices around origin")
+    parser.add_argument(
+        "--reorder-vertices",
+        action="store_true",
+        help="Reorder vertices deterministically (boundary-first)",
+    )
+    parser.add_argument(
+        "--reorder-method",
+        choices=["boundary-first"],
+        default="boundary-first",
+        help="Vertex reorder method",
+    )
+    parser.add_argument(
+        "--save-index-map",
+        action="store_true",
+        help="Store old/new vertex index maps in postprocess metadata",
+    )
     parser.add_argument("--no-obj", action="store_true", help="Skip OBJ export")
     parser.add_argument("--no-preview", action="store_true", help="Skip PNG preview")
+    parser.add_argument(
+        "--save-index-order-preview",
+        action="store_true",
+        help="Save colored PNG showing vertex index order",
+    )
+    parser.add_argument(
+        "--annotate-index-order-preview",
+        action="store_true",
+        help="Draw index number text in index-order preview",
+    )
     parser.add_argument("--no-report", action="store_true", help="Skip quality report")
     args = parser.parse_args()
 
@@ -49,12 +77,18 @@ def _run_one(args: argparse.Namespace, input_path: Path, out_root: Path, default
         target_edge_length=args.h,
         mesh_algorithm=args.algorithm,
         optimize=not args.no_optimize,
+        center_mesh=args.center_mesh,
+        reorder_vertices=args.reorder_vertices,
+        reorder_method=args.reorder_method,
+        save_index_map=args.save_index_map,
     )
     out_cfg = OutputConfig(
         output_dir=out_root,
         save_preview=not args.no_preview,
         save_obj=not args.no_obj,
         save_quality_report=not args.no_report,
+        save_index_order_preview=args.save_index_order_preview,
+        annotate_index_order_preview=args.annotate_index_order_preview,
     )
     out_cfg.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -87,7 +121,6 @@ def _run_one(args: argparse.Namespace, input_path: Path, out_root: Path, default
         )
         points = tune["best_mesh"]["points"]
         triangles = tune["best_mesh"]["triangles"]
-        metrics = tune["best_metrics"]
         history_path = out_cfg.output_dir / f"{name}.autotune.json"
         history_path.write_text(
             json.dumps(
@@ -122,13 +155,39 @@ def _run_one(args: argparse.Namespace, input_path: Path, out_root: Path, default
         mesh = _generate(mesh_cfg.target_edge_length)
         points = mesh["points"]
         triangles = mesh["triangles"]
-        metrics = compute_quality_metrics(points, triangles)
+
+    if mesh_cfg.center_mesh or mesh_cfg.reorder_vertices:
+        post = postprocess_mesh(
+            points=points,
+            triangles=triangles,
+            center_mesh=mesh_cfg.center_mesh,
+            reorder_vertices=mesh_cfg.reorder_vertices,
+            reorder_method=mesh_cfg.reorder_method,
+            save_index_map=mesh_cfg.save_index_map,
+        )
+        points = post["points"]
+        triangles = post["triangles"]
+        post_meta = post["metadata"]
+        post_meta["source_msh"] = str(msh_path)
+        post_meta_path = out_cfg.output_dir / f"{name}.postprocess.json"
+        post_meta_path.write_text(json.dumps(post_meta, indent=2), encoding="utf-8")
+        print(f"Postprocess metadata saved: {post_meta_path}")
+
+    metrics = compute_quality_metrics(points, triangles)
 
     if out_cfg.save_obj:
         export_obj(points, triangles, out_cfg.output_dir / f"{name}.obj")
 
     if out_cfg.save_preview:
         save_mesh_preview(points, triangles, out_cfg.output_dir / f"{name}.png")
+
+    if out_cfg.save_index_order_preview:
+        save_index_order_preview(
+            points,
+            triangles,
+            out_cfg.output_dir / f"{name}.index_order.png",
+            annotate=out_cfg.annotate_index_order_preview,
+        )
 
     if out_cfg.save_quality_report:
         save_metrics(metrics, out_cfg.output_dir / f"{name}.quality.json")

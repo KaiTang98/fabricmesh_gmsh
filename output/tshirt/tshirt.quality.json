@@ -1,12 +1,12 @@
 {
-  "vertex_count": 1240.0,
-  "triangle_count": 2342.0,
-  "edge_length_mean": 9.899407787101252,
-  "edge_length_std": 0.6206337220707165,
-  "edge_length_min": 7.090038463559429,
-  "edge_length_max": 13.244621125551337,
-  "aspect_ratio_mean": 1.0663504521436569,
-  "aspect_ratio_max": 1.5353468160047485,
-  "min_angle_mean_deg": 57.146113704722595,
-  "min_angle_min_deg": 38.47397124610718
+  "vertex_count": 586.0,
+  "triangle_count": 1077.0,
+  "edge_length_mean": 14.609899780759735,
+  "edge_length_std": 1.22899401652843,
+  "edge_length_min": 10.468310134481465,
+  "edge_length_max": 19.998049279824787,
+  "aspect_ratio_mean": 1.0963515418562064,
+  "aspect_ratio_max": 1.556694287062227,
+  "min_angle_mean_deg": 55.95721278867706,
+  "min_angle_min_deg": 39.635853972315914
 }
